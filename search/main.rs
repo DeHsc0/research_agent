@@ -26,8 +26,12 @@ pub use wire::{json_string, parse_json, Json};
 pub struct Index {
     pub documents: Vec<Document>,
 }
-pub fn tokenize(_: &str) -> Vec<String> {
-    unimplemented!("Stage 1: implement Rust tokenizer")
+pub fn tokenize( query : &str) -> Vec<String> {
+    
+    let tokens = query.split_ascii_whitespace().filter(|stopword| !STOPWORDS.contains(stopword)).collect::<Vec<&str>>();
+
+    return tokens
+
 }
 pub fn parse_document(_: &str, _: &str) -> Result<Document, String> {
     unimplemented!("Stage 1: implement corpus parser")
