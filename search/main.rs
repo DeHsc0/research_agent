@@ -12,7 +12,8 @@ use std::path::Path;
 // Lesson: projects/research-report-agent/stages/01-search-the-corpus/docs/en.md
 // JSON requests enter stdin; JSON replies leave stdout. RFC 8259 defines strings.
 // Python's search adapter must call this binary, rather than duplicate BM25.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Document {
     pub id: String,
@@ -21,20 +22,52 @@ pub struct Document {
     pub published: String,
     pub text: String,
 }
+
 mod wire;
+
 pub use wire::{json_string, parse_json, Json};
+
 pub struct Index {
     pub documents: Vec<Document>,
 }
 pub fn tokenize( query : &str) -> Vec<String> {
     
-    let tokens = query.split_ascii_whitespace().filter(|stopword| !STOPWORDS.contains(stopword)).collect::<Vec<&str>>();
+    let tokens = query
+        .to_lowercase()
+        .split(|c :char| !c.is_ascii_alphanumeric())
+        .filter(|stopword| !STOPWORDS.contains(stopword))
+        .map(str::to_owned)
+        .collect();
+
+    println!("Tokens : {:?}" , tokens);
 
     return tokens
 
 }
-pub fn parse_document(_: &str, _: &str) -> Result<Document, String> {
-    unimplemented!("Stage 1: implement corpus parser")
+pub fn parse_document( id: &str, raw: &str) -> Result<Document, String> {
+
+    let mut document = HashMap::new();
+
+    for line in raw.lines() {
+
+        let (key, value) = line.split_once(": ").unwrap();
+
+        document.insert(key, value);
+
+    }
+
+    let doc = Document {
+
+        id : id.to_string(), 
+        title : document.get("title").unwrap().to_string(),
+        source_url : document.get("source_url").unwrap().to_string(),
+        published : document.get("published").unwrap().to_string(),
+        text : document.get("text").unwrap().to_string()
+
+    };
+
+    return Ok(doc);
+
 }
 pub fn handle_line(_: &Index, _: &str) -> String {
     unimplemented!("Stage 1: implement request handler")
