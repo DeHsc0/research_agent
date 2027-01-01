@@ -66,10 +66,20 @@ pub fn parse_document( id: &str, raw: &str) -> Result<Document, String> {
 
     };
 
+    println!("Document : {:?}" , doc);
+
     return Ok(doc);
 
 }
-pub fn handle_line(_: &Index, _: &str) -> String {
+pub fn handle_line( index: &Index, line: &str) -> String {
+
+    let parsed_line = match parse_json(line) {
+
+        Ok(p_line) => p_line, 
+        Err(error) => wire::Json::Str(format!("{{\"error\":{}}}", json_string(&format!("{}", error))))
+
+    };
+
     unimplemented!("Stage 1: implement request handler")
 }
 impl Index {
